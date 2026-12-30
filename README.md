@@ -2,7 +2,7 @@
 
 在 VS Code 的「源代码管理」面板里，按任务目录汇总多个 Git 仓库的未提交变动。展开任务就能查看涉及的仓库和文件，资源管理器仍保留完整项目目录。
 
-[下载 v1.1.0 安装包](https://github.com/douyacun/vscode-worktree-changes/releases/download/v1.1.0/worktree-changes-1.1.0.vsix) · [版本记录](https://github.com/douyacun/vscode-worktree-changes/releases) · [反馈问题](https://github.com/douyacun/vscode-worktree-changes/issues)
+[下载 v1.2.0 安装包](https://github.com/douyacun/vscode-worktree-changes/releases/download/v1.2.0/worktree-changes-1.2.0.vsix) · [版本记录](https://github.com/douyacun/vscode-worktree-changes/releases) · [反馈问题](https://github.com/douyacun/vscode-worktree-changes/issues)
 
 ## 在一个窗口里查看多个任务
 
@@ -12,6 +12,7 @@
 
 - **按目录分组**。仓库的父目录决定分组，分支名显示在仓库旁。没有变动的仓库自动隐藏。
 - **保留文件层级**。目录可折叠，只有一个子目录且没有直接文件时合并显示，例如 `src/cart`。悬停文件可查看完整路径。
+- **全部展开或折叠（v1.2.0 起）**。点击「Worktree 变动」标题栏的「全部展开」可一次展开到文件层。点击「全部折叠」只保留顶层分组。
 - **按文件计数**。任务、仓库和目录都显示变动文件数。同一文件有两种暂存状态时会列出两行，只计一个文件。
 - **跟随 Git 更新**。内置 Git 报告状态变化后，视图自动更新。也可以点击视图右上角的刷新按钮。
 - **保留原工作区**。展开分组不会切换分支或替换工作区文件夹。暂存、提交和推送仍在 VS Code 原生 Git 面板完成。
@@ -20,7 +21,7 @@
 
 需要 VS Code 1.100 或更高版本、Git 和已启用的内置 Git 扩展。
 
-1. [下载 VSIX](https://github.com/douyacun/vscode-worktree-changes/releases/download/v1.1.0/worktree-changes-1.1.0.vsix)。在 VS Code 的「扩展」面板点击「… → 从 VSIX 安装」，选择下载的文件。
+1. [下载 VSIX](https://github.com/douyacun/vscode-worktree-changes/releases/download/v1.2.0/worktree-changes-1.2.0.vsix)。在 VS Code 的「扩展」面板点击「… → 从 VSIX 安装」，选择下载的文件。
 2. 打开包含所有任务的总目录，例如下方的 `shop/`。在设置中搜索 `git.detectWorktrees` 并启用，方便内置 Git 发现已有工作树。
 3. 打开「源代码管理 → Worktree 变动」，依次展开任务、仓库和文件目录，点击文件查看内容或差异。
 

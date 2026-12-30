@@ -19,6 +19,21 @@ exports.run = async () => {
   console.log('TREE',JSON.stringify(tree().map(g=>[g.label,g.children.map(r=>r.label)])));
   assert.deepEqual(tree().map(g=>g.label),['feature','other']);
   assert.equal(tree()[0].description,'6 个文件');
+  const { Expanded, Collapsed, None } = v.TreeItemCollapsibleState;
+  function checkState(nodes, expected) {
+    for (const node of nodes) {
+      assert.equal(p.getTreeItem(node).collapsibleState, node.children ? expected : None);
+      if (node.children) checkState(p.getChildren(node), expected);
+    }
+  }
+  checkState(tree(), Collapsed);
+  for (const action of ['expandAll','collapseAll','expandAll','expandAll']) {
+    const previous = p.getTreeItem(tree()[0]).id;
+    await v.commands.executeCommand('worktreeChanges.' + action);
+    checkState(tree(), action === 'expandAll' ? Expanded : Collapsed);
+    assert.notEqual(p.getTreeItem(tree()[0]).id, previous);
+    await wait(300);
+  }
   const rows = tree()[0].children[0].children;
   assert.deepEqual(rows.map(r=>r.label), ['src/shared', 'note.txt']);
   assert.equal(rows[0].description, '2 个文件');

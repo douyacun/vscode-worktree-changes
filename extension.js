@@ -89,9 +89,22 @@ function activate(context) {
     }
     update();
   }
+  // VS Code remembers manual expansion by ID. Reset those IDs only on an
+  // explicit bulk action, keeping them stable across ordinary Git updates.
+  let revision = 0;
+  let expansion = v.TreeItemCollapsibleState.Collapsed;
+  function setExpansion(state) {
+    expansion = state;
+    revision++;
+    events.fire(undefined);
+  }
   const provider = {
     onDidChangeTreeData: events.event,
-    getTreeItem: row => row,
+    getTreeItem(row) {
+      if (!revision) return row;
+      return { ...row, id: revision + ':' + row.id,
+        collapsibleState: row.children ? expansion : v.TreeItemCollapsibleState.None };
+    },
     getChildren(row) {
       if (row) return row.children || [];
       const roots = (v.workspace.workspaceFolders || []).map(f => f.uri.fsPath);
@@ -103,7 +116,9 @@ function activate(context) {
   };
   context.subscriptions.push(events, api.onDidOpenRepository(sync), api.onDidCloseRepository(sync),
     v.workspace.onDidChangeWorkspaceFolders(sync),
-    v.window.createTreeView('worktreeChanges.tree', {treeDataProvider:provider, showCollapseAll:true}),
+    v.window.createTreeView('worktreeChanges.tree', {treeDataProvider:provider}),
+    v.commands.registerCommand('worktreeChanges.expandAll', () => setExpansion(v.TreeItemCollapsibleState.Expanded)),
+    v.commands.registerCommand('worktreeChanges.collapseAll', () => setExpansion(v.TreeItemCollapsibleState.Collapsed)),
     v.commands.registerCommand('worktreeChanges.refresh', async () => {
       const results = await Promise.allSettled(api.repositories.map(r => r.status()));
       const failed = results.filter(r => r.status === 'rejected');
