@@ -1,0 +1,16 @@
+{
+  "Conflict": "冲突",
+  "Staged": "已暂存",
+  "Unstaged": "未暂存",
+  "Untracked": "未跟踪",
+  "Main repositories": "主仓库",
+  "1 file": "1 个文件",
+  "{0} files": "{0} 个文件",
+  "Show unstaged changes": "未暂存差异",
+  "Show staged changes": "已暂存差异",
+  "Open staged version": "打开暂存版本",
+  "View changes": "查看变动",
+  "{0} ({1})": "{0}（{1}）",
+  "Could not refresh one repository: {0}": "1 个仓库刷新失败：{0}",
+  "Could not refresh {0} repositories: {1}": "{0} 个仓库刷新失败：{1}"
+}

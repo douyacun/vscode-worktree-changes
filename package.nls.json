@@ -1,0 +1,8 @@
+{
+  "description": "Group uncommitted changes across Git repositories and worktrees by parent folder in Source Control.",
+  "view": "Worktree Changes",
+  "refresh": "Worktree Changes: Refresh",
+  "expandAll": "Worktree Changes: Expand All",
+  "collapseAll": "Worktree Changes: Collapse All",
+  "welcome": "No changes in open repositories. If a worktree is missing, check Git auto-detection settings.\n[Refresh](command:worktreeChanges.refresh)"
+}

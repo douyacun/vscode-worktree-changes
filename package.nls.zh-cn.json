@@ -1,0 +1,8 @@
+{
+  "description": "在源代码管理中按父目录汇总多仓库 Git 变动，保留原工作区。",
+  "view": "Worktree 变动",
+  "refresh": "Worktree 变动：刷新",
+  "expandAll": "Worktree 变动：全部展开",
+  "collapseAll": "Worktree 变动：全部折叠",
+  "welcome": "已识别的仓库没有变动。若缺少工作树，请检查 Git 自动检测设置。\n[刷新](command:worktreeChanges.refresh)"
+}

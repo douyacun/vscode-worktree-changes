@@ -2,6 +2,13 @@ const v = require('vscode');
 const path = require('node:path');
 const { groupChanges } = require('./model');
 
+const changeLabels = {
+  conflict: v.l10n.t('Conflict'),
+  staged: v.l10n.t('Staged'),
+  unstaged: v.l10n.t('Unstaged'),
+  untracked: v.l10n.t('Untracked')
+};
+
 function item(label, id, icon, description, tooltip, children) {
   const row = new v.TreeItem(label, children ? v.TreeItemCollapsibleState.Collapsed : v.TreeItemCollapsibleState.None);
   row.id = id;
@@ -12,23 +19,28 @@ function item(label, id, icon, description, tooltip, children) {
   return row;
 }
 
+function fileCount(n) {
+  return n === 1 ? v.l10n.t('1 file') : v.l10n.t('{0} files', n);
+}
+
 function fileItem(api, f) {
+  const label = changeLabels[f.kind];
   const { uri, originalUri, status } = f.change;
   const statusCode = ['M','A','D','R','C','M','D','U','I','A','T'][status] || '!';
-  const row = item(path.basename(f.file), JSON.stringify([f.file,f.label]), 'file',
-    statusCode + ' · ' + f.label, f.file);
+  const row = item(path.basename(f.file), JSON.stringify([f.file,f.kind]), 'file',
+    statusCode + ' · ' + label, f.file);
   row.resourceUri = uri;
   // URI-only native lookup prefers the working copy when a file has both changes.
   if (f.split && status === 5) {
-    row.command = {command:'vscode.diff', title:'未暂存差异',
-      arguments:[api.toGitUri(uri, ''), uri, f.relative + '（未暂存）']};
-  } else if (f.label === '已暂存' && [0,3,4].includes(status)) {
-    row.command = {command:'vscode.diff', title:'已暂存差异',
-      arguments:[api.toGitUri(originalUri, 'HEAD'), api.toGitUri(uri, ''), f.relative + '（已暂存）']};
-  } else if (f.label === '已暂存' && status === 1) {
-    row.command = {command:'vscode.open', title:'打开暂存版本', arguments:[api.toGitUri(uri, '')]};
+    row.command = {command:'vscode.diff', title:v.l10n.t('Show unstaged changes'),
+      arguments:[api.toGitUri(uri, ''), uri, v.l10n.t('{0} ({1})', f.relative, label)]};
+  } else if (f.kind === 'staged' && [0,3,4].includes(status)) {
+    row.command = {command:'vscode.diff', title:v.l10n.t('Show staged changes'),
+      arguments:[api.toGitUri(originalUri, 'HEAD'), api.toGitUri(uri, ''), v.l10n.t('{0} ({1})', f.relative, label)]};
+  } else if (f.kind === 'staged' && status === 1) {
+    row.command = {command:'vscode.open', title:v.l10n.t('Open staged version'), arguments:[api.toGitUri(uri, '')]};
   } else {
-    row.command = {command:'git.openChange', title:'查看变动', arguments:[uri]};
+    row.command = {command:'git.openChange', title:v.l10n.t('View changes'), arguments:[uri]};
   }
   return row;
 }
@@ -57,7 +69,7 @@ function repositoryItems(api, repo) {
       }
       const dir = path.join(parent, label);
       return item(label, JSON.stringify(['folder', repo.dir, dir]), 'folder',
-        child.paths.size + ' 个文件', dir, children(child, dir));
+        fileCount(child.paths.size), dir, children(child, dir));
     });
     node.files.sort((a,b) => a.relative.localeCompare(b.relative));
     return folders.concat(node.files.map(f => fileItem(api, f)));
@@ -108,9 +120,9 @@ function activate(context) {
     getChildren(row) {
       if (row) return row.children || [];
       const roots = (v.workspace.workspaceFolders || []).map(f => f.uri.fsPath);
-      return groupChanges(api.repositories, roots).map(g =>
-        item(g.name, g.key, 'folder', g.count + ' 个文件', g.parent, g.repos.map(r =>
-          item(r.name, r.dir, 'repo', [r.count + ' 个文件', r.branch].filter(Boolean).join(' · '),
+      return groupChanges(api.repositories, roots, v.l10n.t('Main repositories')).map(g =>
+        item(g.name, g.key, 'folder', fileCount(g.count), g.parent, g.repos.map(r =>
+          item(r.name, r.dir, 'repo', [fileCount(r.count), r.branch].filter(Boolean).join(' · '),
             r.dir, repositoryItems(api, r)))));
     }
   };
@@ -122,7 +134,12 @@ function activate(context) {
     v.commands.registerCommand('worktreeChanges.refresh', async () => {
       const results = await Promise.allSettled(api.repositories.map(r => r.status()));
       const failed = results.filter(r => r.status === 'rejected');
-      if (failed.length) v.window.showWarningMessage(failed.length + ' 个仓库刷新失败：' + failed[0].reason.message);
+      if (failed.length) {
+        const reason = String(failed[0].reason?.message ?? failed[0].reason);
+        v.window.showWarningMessage(failed.length === 1
+          ? v.l10n.t('Could not refresh one repository: {0}', reason)
+          : v.l10n.t('Could not refresh {0} repositories: {1}', failed.length, reason));
+      }
       sync();
     }),
     {dispose() { clearTimeout(timer); for (const listener of listeners.values()) listener.dispose(); }});

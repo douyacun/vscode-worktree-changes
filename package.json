@@ -1,26 +1,29 @@
 {
-  "name": "worktree-changes",
-  "displayName": "Worktree 变动",
-  "description": "在源代码管理中按父目录汇总多仓库 Git 变动，保留原工作区。",
-  "version": "1.2.0",
-  "publisher": "local-tools",
+  "name": "dundun-git-worktree-changes",
+  "displayName": "Git Worktree Changes",
+  "description": "%description%",
+  "version": "1.3.0",
+  "publisher": "dundun",
+  "repository": {"type":"git","url":"https://github.com/douyacun/vscode-worktree-changes.git"},
+  "keywords": ["git", "worktree", "multi-repo", "diff", "SCM"],
   "engines": {"vscode": "^1.100.0"},
   "categories": ["SCM Providers"],
+  "l10n": "./l10n",
   "main": "./extension.js",
   "extensionDependencies": ["vscode.git"],
   "activationEvents": ["onStartupFinished"],
   "contributes": {
-    "views": {"scm": [{"id":"worktreeChanges.tree","name":"Worktree 变动","visibility":"visible"}]},
+    "views": {"scm": [{"id":"worktreeChanges.tree","name":"%view%","visibility":"visible"}]},
     "commands": [
-      {"command":"worktreeChanges.refresh","title":"Worktree 变动：刷新","icon":"$(refresh)"},
-      {"command":"worktreeChanges.expandAll","title":"Worktree 变动：全部展开","icon":"$(expand-all)"},
-      {"command":"worktreeChanges.collapseAll","title":"Worktree 变动：全部折叠","icon":"$(collapse-all)"}
+      {"command":"worktreeChanges.refresh","title":"%refresh%","icon":"$(refresh)"},
+      {"command":"worktreeChanges.expandAll","title":"%expandAll%","icon":"$(expand-all)"},
+      {"command":"worktreeChanges.collapseAll","title":"%collapseAll%","icon":"$(collapse-all)"}
     ],
     "menus": {"view/title":[
       {"command":"worktreeChanges.refresh","when":"view == worktreeChanges.tree","group":"navigation@1"},
       {"command":"worktreeChanges.expandAll","when":"view == worktreeChanges.tree","group":"navigation@2"},
       {"command":"worktreeChanges.collapseAll","when":"view == worktreeChanges.tree","group":"navigation@3"}
     ]},
-    "viewsWelcome": [{"view":"worktreeChanges.tree","contents":"已识别的仓库没有变动。若缺少工作树，请检查 Git 自动检测设置。\n[刷新](command:worktreeChanges.refresh)"}]
+    "viewsWelcome": [{"view":"worktreeChanges.tree","contents":"%welcome%"}]
   }
 }

@@ -4,15 +4,15 @@ function changes(repo) {
   const { mergeChanges, indexChanges, workingTreeChanges, untrackedChanges } = repo.state;
   const staged = new Set(indexChanges.map(c => c.uri.fsPath));
   const files = [];
-  for (const [label, list] of [
-    ['冲突', mergeChanges], ['已暂存', indexChanges],
-    ['未暂存', workingTreeChanges], ['未跟踪', untrackedChanges]
+  for (const [kind, list] of [
+    ['conflict', mergeChanges], ['staged', indexChanges],
+    ['unstaged', workingTreeChanges], ['untracked', untrackedChanges]
   ]) {
     for (const change of list) {
       const file = change.uri.fsPath;
       files.push({
-        change, file, label: change.status === 7 ? '未跟踪' : label,
-        split: label === '未暂存' && staged.has(file),
+        change, file, kind: change.status === 7 ? 'untracked' : kind,
+        split: kind === 'unstaged' && staged.has(file),
         relative: path.relative(repo.rootUri.fsPath, file)
       });
     }
@@ -26,17 +26,22 @@ function canonical(dir) {
   catch { return dir; }
 }
 
-function groupChanges(repos, roots) {
+function containsRepo(root, dir, paths = path) {
+  const relative = paths.relative(root, dir);
+  return relative !== '..' && !relative.startsWith('..' + paths.sep) && !paths.isAbsolute(relative);
+}
+
+function groupChanges(repos, roots, mainLabel) {
   const groups = new Map();
   const ordered = roots.map(canonical).sort((a,b) => b.length - a.length);
   for (const repo of repos) {
     const dir = canonical(repo.rootUri.fsPath);
-    const root = ordered.find(r => dir === r || dir.startsWith(r + path.sep));
+    const root = ordered.find(r => containsRepo(r, dir));
     if (!root) continue;
     const files = changes(repo);
     if (!files.length) continue;
     const parent = dir === root ? root : path.dirname(dir);
-    const label = path.relative(root, parent) || '主仓库';
+    const label = path.relative(root, parent) || mainLabel;
     const key = JSON.stringify([root,parent]);
     if (!groups.has(key)) groups.set(key, {
       key, parent, name: roots.length > 1 ? path.basename(root) + ' / ' + label : label,
@@ -51,4 +56,4 @@ function groupChanges(repos, roots) {
   for (const group of groups.values()) group.repos.sort(compare);
   return [...groups.values()].sort(compare);
 }
-module.exports = { groupChanges };
+module.exports = { groupChanges, containsRepo };

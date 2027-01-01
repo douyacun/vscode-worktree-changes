@@ -24,4 +24,6 @@ done
 git -C "$root/api" worktree add -q -b other "$root/other/api"
 echo new > "$root/other/api/new.txt"
 unset GIT_CONFIG_COUNT
-"/Applications/Visual Studio Code.app/Contents/MacOS/Code" --user-data-dir="$t/data" --extensions-dir="$t/extensions" --disable-workspace-trust --skip-welcome --skip-release-notes --extensionDevelopmentPath="$PWD" --extensionTestsPath="$PWD/test/suite.js" "$root"
+export TEST_LOCALE="${TEST_LOCALE:-en}"
+profile="${TEST_PROFILE:-$t}"
+"/Applications/Visual Studio Code.app/Contents/MacOS/Code" --locale="$TEST_LOCALE" --user-data-dir="$profile/data" --extensions-dir="$profile/extensions" --disable-workspace-trust --skip-welcome --skip-release-notes --extensionDevelopmentPath="$PWD" --extensionTestsPath="$PWD/test/suite.js" "$root"
